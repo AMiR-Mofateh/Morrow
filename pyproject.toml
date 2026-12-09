@@ -1,0 +1,17 @@
+[project]
+name = "morrow"
+version = "1.0.0"
+description = "Morrow — a focused, offline-first productivity app for Windows: tasks, focus sessions, habits, goals and insights."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Amir Mohammad Mofateh" }]
+license = { file = "LICENSE" }
+dependencies = ["PySide6-Essentials>=6.8"]
+
+[project.gui-scripts]
+morrow = "morrow.app:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+addopts = "-p no:cacheprovider"

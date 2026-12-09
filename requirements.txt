@@ -1,0 +1,2 @@
+# Runtime dependency (Qt 6 for Python, LGPLv3). Python 3.11+ (built and tested with 3.14).
+PySide6-Essentials==6.12.1
