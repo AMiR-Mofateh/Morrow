@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Build output (installers are published as releases, not committed)
+build/
+dist/
+*.part
+
+# Local tools and scratch (Inno Setup portable install, screenshots under review, logs)
+.tools/
+
+# User data must never be committed
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.log
+morrow-export*.json
+Morrow-*.json
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
