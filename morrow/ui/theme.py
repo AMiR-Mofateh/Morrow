@@ -21,16 +21,18 @@ DANGER = "#FF5F57"
 WARNING = "#F0B132"
 SCRIM = (0, 0, 0, 150)
 
+# Accent family (graphics colour; fills for text-bearing controls are derived deeper for contrast).
 ACCENTS = {
-    "electric": ("Electric", "#2F62FF"),
-    "cobalt": ("Cobalt", "#3D5AFE"),
-    "azure": ("Azure", "#2B8CFF"),
-    "indigo": ("Indigo", "#6366F1"),
+    "ion": ("Ion", "#4C9EFF"),          # the Morrow blue - luminous azure of the morning star
+    "cobalt": ("Cobalt", "#5A78FF"),
+    "glacier": ("Glacier", "#5CB8FF"),
+    "indigo": ("Indigo", "#8080FF"),
 }
+DEFAULT_ACCENT = "ion"
 
 FONT_FAMILY = "Segoe UI"
 
-_accent = ACCENTS["electric"][1]
+_accent = ACCENTS[DEFAULT_ACCENT][1]
 _reduce_motion = False
 
 
@@ -40,6 +42,16 @@ def accent() -> QColor:
 
 def accent_hex() -> str:
     return _accent
+
+
+def accent_fill() -> tuple[QColor, QColor]:
+    """Top/bottom stops for filled controls carrying white text (glossy, >= 4.5:1 contrast at the base)."""
+    base = QColor(_accent)
+    return mix(base, "#2F6BFF", 0.45), mix(base, "#1A4FE0", 0.72)
+
+
+def accent_deep() -> QColor:
+    return mix(QColor(_accent), "#1A4FE0", 0.6)
 
 
 def accent_hover() -> QColor:
@@ -94,14 +106,19 @@ def section_font() -> QFont:
 
 def stylesheet(icon_dir: str) -> str:
     a = _accent
-    ah = QColor(_accent).lighter(112).name()
-    ap = QColor(_accent).darker(112).name()
+    top, bottom = accent_fill()
+    ft, fb = top.name(), bottom.name()
+    ht, hb = top.lighter(110).name(), bottom.lighter(112).name()
+    pt, pb = top.darker(108).name(), bottom.darker(108).name()
+    fill = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {ft}, stop:1 {fb})"
+    fill_hover = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {ht}, stop:1 {hb})"
+    fill_pressed = f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {pt}, stop:1 {pb})"
     icon_dir = icon_dir.replace("\\", "/")
     return f"""
 * {{ outline: none; }}
 QWidget {{
     color: {TEXT};
-    selection-background-color: {a};
+    selection-background-color: {fb};
     selection-color: #FFFFFF;
 }}
 QMainWindow, #Root {{ background: {BG}; }}
@@ -138,9 +155,9 @@ QPushButton:hover {{ background: {SURFACE_3}; border-color: #34343E; }}
 QPushButton:pressed {{ background: {SURFACE_2}; }}
 QPushButton:disabled {{ color: {TEXT_4}; background: {SURFACE}; border-color: {BORDER}; }}
 QPushButton:focus {{ border-color: {a}; }}
-QPushButton[variant="primary"] {{ background: {a}; border: 1px solid {a}; color: #FFFFFF; }}
-QPushButton[variant="primary"]:hover {{ background: {ah}; border-color: {ah}; }}
-QPushButton[variant="primary"]:pressed {{ background: {ap}; border-color: {ap}; }}
+QPushButton[variant="primary"] {{ background: {fill}; border: 1px solid {fb}; border-top-color: {ht}; color: #FFFFFF; }}
+QPushButton[variant="primary"]:hover {{ background: {fill_hover}; border-color: {hb}; border-top-color: {ht}; }}
+QPushButton[variant="primary"]:pressed {{ background: {fill_pressed}; border-color: {pb}; }}
 QPushButton[variant="primary"]:disabled {{ background: {SURFACE_3}; border-color: {SURFACE_3}; color: {TEXT_3}; }}
 QPushButton[variant="primary"]:focus {{ border-color: #FFFFFF; }}
 QPushButton[variant="ghost"] {{ background: transparent; border: 1px solid transparent; color: {TEXT_2}; }}
@@ -197,7 +214,7 @@ QComboBox QAbstractItemView {{
 QCheckBox {{ spacing: 9px; color: {TEXT}; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 5px; border: 1px solid #3A3A45; background: {SURFACE_2}; }}
 QCheckBox::indicator:hover {{ border-color: {a}; }}
-QCheckBox::indicator:checked {{ background: {a}; border-color: {a}; image: url("{icon_dir}/check-white.png"); }}
+QCheckBox::indicator:checked {{ background: {fb}; border-color: {fb}; image: url("{icon_dir}/check-white.png"); }}
 
 QScrollBar:vertical {{ background: transparent; width: 10px; margin: 2px 1px; }}
 QScrollBar::handle:vertical {{ background: #2A2A33; border-radius: 3px; min-height: 36px; margin: 0 2px; }}
@@ -236,7 +253,7 @@ QListView#PlainList::item:selected {{ background: {SURFACE_3}; color: {TEXT}; }}
 
 def apply(app: QApplication, accent_key: str, icon_dir: str) -> None:
     global _accent
-    _accent = ACCENTS.get(accent_key, ACCENTS["electric"])[1]
+    _accent = ACCENTS.get(accent_key, ACCENTS[DEFAULT_ACCENT])[1]
     pal = QPalette()
     pal.setColor(QPalette.ColorRole.Window, QColor(BG))
     pal.setColor(QPalette.ColorRole.Base, QColor(SURFACE_2))
@@ -245,7 +262,7 @@ def apply(app: QApplication, accent_key: str, icon_dir: str) -> None:
     pal.setColor(QPalette.ColorRole.WindowText, QColor(TEXT))
     pal.setColor(QPalette.ColorRole.Button, QColor(SURFACE_2))
     pal.setColor(QPalette.ColorRole.ButtonText, QColor(TEXT))
-    pal.setColor(QPalette.ColorRole.Highlight, QColor(_accent))
+    pal.setColor(QPalette.ColorRole.Highlight, accent_fill()[1])
     pal.setColor(QPalette.ColorRole.HighlightedText, QColor("#FFFFFF"))
     pal.setColor(QPalette.ColorRole.PlaceholderText, QColor(TEXT_3))
     pal.setColor(QPalette.ColorRole.ToolTipBase, QColor("#1A1A20"))

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/png/lockup-2x.png" alt="Morrow" width="340">
+  <img src="branding/png/hero-2x.png" alt="Morrow" width="420">
 </p>
 
 <p align="center">

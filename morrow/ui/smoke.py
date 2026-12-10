@@ -303,9 +303,9 @@ def execute(window) -> dict:
 
     @step("theme switch")
     def _():
-        window.set_accent("azure")
+        window.set_accent("glacier")
         _pump(0.1)
-        window.set_accent("electric")
+        window.set_accent("ion")
         _pump(0.1)
         return "ok"
 

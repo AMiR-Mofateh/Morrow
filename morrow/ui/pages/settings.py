@@ -56,17 +56,17 @@ class _Section(Card):
         self.body.addSpacing(8)
 
 
-class _Wordmark(QWidget):
-    def __init__(self, x_height: float = 26):
+class _BrandMark(QWidget):
+    """The Morrow mark beside the product name, for the About card."""
+
+    def __init__(self):
         super().__init__()
-        self._xh = x_height
-        geo = brand.wordmark(x_height)
-        self._w = geo.width
-        self.setFixedSize(int(geo.width + 4), int(x_height + 6))
+        self.setFixedSize(300, 76)
 
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
-        brand.paint_wordmark(p, QPointF(2, 3), self._xh)
+        brand.paint_symbol(p, QRectF(-6, -2, 80, 80))
+        brand.paint_name(p, 84, 46, 16, "#B3BBCB")
 
 
 class SettingsPage(ScrollPage):
@@ -240,7 +240,7 @@ class SettingsPage(ScrollPage):
 
         # ---------------------------------------------------------------- about
         about = Card(padding=24, spacing=10)
-        about.body.addWidget(_Wordmark(26))
+        about.body.addWidget(_BrandMark())
         about.body.addSpacing(4)
         about.body.addWidget(label(APP_TAGLINE, tone="muted"))
         about.body.addWidget(label(f"Version {__version__}", tone="faint"))

@@ -5,7 +5,7 @@ import math
 from datetime import date, timedelta
 
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPainterPath, QPen
+from PySide6.QtGui import QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from . import theme
@@ -134,9 +134,13 @@ class BarChart(QWidget):
             else:
                 h = max(h, 3)
                 r = QRectF(cx - bw / 2, plot.bottom() - h, bw, h)
-                col = QColor(base)
+                col = QLinearGradient(QPointF(0, r.top()), QPointF(0, r.bottom()))
+                top_c, bottom_c = QColor(base).lighter(112), theme.mix(base, "#1A4FE0", 0.45)
                 if self._hover >= 0 and i != self._hover:
-                    col.setAlpha(140)
+                    top_c.setAlpha(140)
+                    bottom_c.setAlpha(140)
+                col.setColorAt(0.0, top_c)
+                col.setColorAt(1.0, bottom_c)
                 path = QPainterPath()
                 rad = min(4.0, bw / 2, h)
                 path.moveTo(r.left(), r.bottom())

@@ -4,6 +4,9 @@
 
 First release.
 
+- **Identity** — the *Morning Star* mark (a silver crescent, tomorrow's star and a horizon streak of light) and the
+  luminous *Ion* blue, applied to the app icon, the interface, the installer and the documentation.
+
 - **Today** — greeting, daily intention, overdue and scheduled tasks, starred top priorities, focus progress,
   habits due today and the week at a glance.
 - **Tasks & projects** — Inbox, Upcoming (grouped by day), Logbook, projects with progress and notes,

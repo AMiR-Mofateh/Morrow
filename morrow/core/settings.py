@@ -48,7 +48,7 @@ DEFAULTS: dict[str, Any] = {
     "close_to_tray": True,
     "plan_reminder_hour": 18,         # -1 disables the evening "Plan tomorrow" prompt
     "confirm_delete": True,
-    "accent": "electric",
+    "accent": "ion",
     "reduce_motion": False,
     "smart_parsing": True,
     "auto_backup": True,
@@ -77,7 +77,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     "close_to_tray": _bool,
     "plan_reminder_hour": _choice(-1, *range(12, 24)),
     "confirm_delete": _bool,
-    "accent": _choice("electric", "cobalt", "azure", "indigo"),
+    "accent": _choice("ion", "cobalt", "glacier", "indigo"),
     "reduce_motion": _bool,
     "smart_parsing": _bool,
     "auto_backup": _bool,

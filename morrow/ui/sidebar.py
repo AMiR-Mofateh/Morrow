@@ -148,8 +148,8 @@ class BrandHeader(QWidget):
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        brand.paint_app_icon(p, QRectF(18, 14, 24, 24))
-        brand.paint_wordmark(p, QPointF(50, 21.5), 10.5)
+        brand.paint_app_icon(p, QRectF(17, 13, 26, 26))
+        brand.paint_name(p, 54, 31, 11, "#9AA3B5")
 
 
 class MiniTimer(QFrame):

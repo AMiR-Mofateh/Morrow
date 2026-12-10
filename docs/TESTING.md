@@ -3,7 +3,7 @@
 All numbers below were produced on the release build on **Windows-11-10.0.26300-SP0** (Windows 11 Enterprise,
 build 26300), Python 3.14.7, Qt 6.12.1, Intel Core i9-14900HX, 16 GB RAM.
 
-## 1. Automated test suite — 64 / 64 passed
+## 1. Automated test suite — 75 / 75 passed
 
 `python -m pytest` (≈ 7 s):
 
@@ -15,6 +15,7 @@ build 26300), Python 3.14.7, Qt 6.12.1, Intel Core i9-14900HX, 16 GB RAM.
 | Database & data safety | WAL/foreign keys, backup + restore (with pre-restore safety copy), rejection of invalid/foreign files, **recovery from a corrupted data file** (damaged file kept, newest backup restored), refusal of data from a newer version, backup pruning, settings validation. |
 | Analytics | All four ranges on sample data: bucket totals equal session totals, heatmap totals equal session totals, project shares sum to 100 %, highlights produced; empty database handled. |
 | Export / import | Full JSON round-trip preserves every table; CSV export; invalid files and files with broken references are rejected **without changing existing data**. |
+| Brand mark (`tests/test_brand.py`) | Star at the centre of tomorrow's circle, streak starting exactly at today's edge, crescent tips on both circles, mark inside the canvas at every size, well-formed SVG, icon renders at 16–256 px. |
 | End-to-end UI (`tests/test_ui.py`) | Builds the real main window and runs the complete smoke walkthrough below; onboarding on first run; modal stacking and shortcut guarding. |
 
 ## 2. End-to-end smoke test of the installed application
@@ -24,22 +25,22 @@ on any exception anywhere in the interface. Result: **PASS — 16 / 16 steps, 0 
 
 | Step | Result | Time |
 |---|---|---|
-| onboarding & sample data | ✅ pass | 211 ms |
-| navigate every page | ✅ pass | 619 ms |
-| quick add with natural language | ✅ pass | 274 ms |
-| task inspector edits | ✅ pass | 224 ms |
-| complete, reopen, delete and undo | ✅ pass | 58 ms |
-| repeating task creates next occurrence | ✅ pass | 0 ms |
-| focus timer start / pause / finish | ✅ pass | 1413 ms |
-| habit check-in | ✅ pass | 112 ms |
-| goal progress | ✅ pass | 172 ms |
-| editors (project, habit, goal, log time) | ✅ pass | 302 ms |
-| command palette search | ✅ pass | 206 ms |
-| plan tomorrow ritual | ✅ pass | 142 ms |
-| insights computed off the UI thread | ✅ pass | 147 ms |
-| backup, restore point and export | ✅ pass | 14 ms |
-| theme switch | ✅ pass | 799 ms |
-| page switching performance | ✅ pass | 387 ms |
+| onboarding & sample data | ✅ pass | 207 ms |
+| navigate every page | ✅ pass | 608 ms |
+| quick add with natural language | ✅ pass | 263 ms |
+| task inspector edits | ✅ pass | 227 ms |
+| complete, reopen, delete and undo | ✅ pass | 57 ms |
+| repeating task creates next occurrence | ✅ pass | 1 ms |
+| focus timer start / pause / finish | ✅ pass | 1411 ms |
+| habit check-in | ✅ pass | 110 ms |
+| goal progress | ✅ pass | 173 ms |
+| editors (project, habit, goal, log time) | ✅ pass | 300 ms |
+| command palette search | ✅ pass | 210 ms |
+| plan tomorrow ritual | ✅ pass | 146 ms |
+| insights computed off the UI thread | ✅ pass | 126 ms |
+| backup, restore point and export | ✅ pass | 16 ms |
+| theme switch | ✅ pass | 807 ms |
+| page switching performance | ✅ pass | 410 ms |
 
 The same walkthrough runs as part of `scripts\build.ps1` against the freshly built executable; a failure stops
 the build.

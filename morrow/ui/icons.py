@@ -512,7 +512,7 @@ def _sunrise(p, c):
 
 def _logo(p, c):
     from . import brand
-    brand.paint_symbol(p, QRectF(0, 0, 24, 24), hint=False)
+    brand.paint_symbol(p, QRectF(0, 0, 24, 24), glow=False)
 
 
 def _grip(p, c):

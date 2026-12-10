@@ -14,14 +14,14 @@ from .widgets import Button, SegmentedControl, Stepper, label
 class _Hero(QWidget):
     def __init__(self):
         super().__init__()
-        self.setFixedHeight(118)
+        self.setFixedHeight(176)
 
     def paintEvent(self, event):  # noqa: N802
         p = QPainter(self)
-        size = 72
-        brand.paint_app_icon(p, QRectF((self.width() - size) / 2, 4, size, size))
-        geo = brand.wordmark(20)
-        brand.paint_wordmark(p, QPointF((self.width() - geo.width) / 2, 92), 20)
+        size = 150
+        brand.paint_symbol(p, QRectF((self.width() - size) / 2 + 10, -8, size, size))
+        px = 15
+        brand.paint_name(p, (self.width() - brand.name_width(px)) / 2, 166, px, "#A3ACBE")
 
 
 class OnboardingModal(Modal):

@@ -60,7 +60,7 @@ class _MonthGrid(QWidget):
             disabled = self.minimum is not None and d < self.minimum
             if d == self.selected:
                 p.setPen(Qt.PenStyle.NoPen)
-                p.setBrush(theme.accent())
+                p.setBrush(theme.accent_fill()[1])
                 p.drawRoundedRect(r, 7, 7)
                 p.setPen(QColor("#FFFFFF"))
             else:
