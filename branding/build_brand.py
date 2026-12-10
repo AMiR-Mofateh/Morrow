@@ -1,12 +1,12 @@
 """Build every Morrow brand asset from the geometry in ``morrow/ui/brand.py``.
 
-Outputs (all regenerated on each run):
-  branding/svg/*.svg            vector masters
-  branding/png/*.png            raster exports (app icon 16-1024 px, symbol, wordmark, lockup)
-  branding/morrow.ico           multi-resolution Windows icon (16-256 px, hinted small sizes)
-  branding/installer/*.png      Inno Setup wizard images for every DPI scale
-  branding/social-preview.png   1280x640 repository banner
-  morrow/assets/                icon + logo files used by the application at runtime
+Outputs (regenerated on each run; stale files from older brand versions are removed):
+  branding/svg/        morrow-app-icon.svg, morrow-symbol.svg, morrow-symbol-flat.svg, morrow-symbol-mono.svg
+  branding/png/        app-icon-{16..1024}.png, symbol-{256..2048}.png, hero-{1x,2x}.png
+  branding/morrow.ico  multi-resolution Windows icon (simplified mark at 16-40 px)
+  branding/installer/  Inno Setup wizard art for every DPI scale
+  branding/social-preview.png  1280x640 repository banner
+  morrow/assets/       icon + symbol used by the application at runtime
 
 Run:  .venv\\Scripts\\python.exe branding\\build_brand.py
 """
@@ -21,9 +21,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, QPointF, QRectF, Qt  # noqa: E402
-from PySide6.QtGui import (QColor, QFont, QGuiApplication, QImage, QPainter,  # noqa: E402
-                           QPainterPath, QPen)
+from PySide6.QtGui import QColor, QFont, QGuiApplication, QImage, QPainter, QPen  # noqa: E402
 
+from morrow import APP_TAGLINE  # noqa: E402
 from morrow.ui import brand  # noqa: E402
 
 OUT = ROOT / "branding"
@@ -36,7 +36,6 @@ ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 ICON_PNG_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256, 512, 1024]
 
 
-# ----------------------------------------------------------------------------- helpers
 def new_image(w: int, h: int, fill: QColor | None = None) -> QImage:
     img = QImage(w, h, QImage.Format.Format_ARGB32_Premultiplied)
     img.fill(fill if fill is not None else QColor(0, 0, 0, 0))
@@ -92,118 +91,76 @@ def write_ico(path: Path, sizes: list[int]) -> None:
     path.write_bytes(head + entries + b"".join(d for _, d in blobs))
 
 
-def svg_doc(width: float, height: float, body: str, title: str) -> str:
-    return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width:g} {height:g}" '
-        f'width="{width:g}" height="{height:g}" role="img" aria-label="{title}">\n'
-        f"  <title>{title}</title>\n{body}</svg>\n"
-    )
-
-
-def svg_paths(shapes, color: str) -> str:
-    return "".join(f'  <path fill="{color}" d="{s.to_svg()}"/>\n' for s in shapes)
+def svg_doc(size: float, body: str, title: str) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size:g} {size:g}" width="{size:g}" '
+            f'height="{size:g}" role="img" aria-label="{title}">\n<title>{title}</title>\n{body}\n</svg>\n')
 
 
 # ----------------------------------------------------------------------------- SVG
 def build_svgs() -> None:
     SVG.mkdir(parents=True, exist_ok=True)
     size = 1024
-    geo = brand.symbol(size)
-    b = brand.symbol_bounds(size)
-    pad = 64
-    # Standalone symbol, cropped to the mark with padding.
-    shift = (-b.x() + pad, -b.y() + pad)
-    w, h = b.width() + 2 * pad, b.height() + 2 * pad
-    for name, today, tomorrow in (("morrow-symbol", brand.WHITE, brand.BLUE),
-                                  ("morrow-symbol-light", brand.INK, brand.BLUE),
-                                  ("morrow-symbol-mono", "#FFFFFF", "#FFFFFF")):
-        t = geo.today.transformed(1, *shift)
-        m = geo.tomorrow.transformed(1, *shift)
-        body = svg_paths([t], today) + svg_paths([m], tomorrow)
-        (SVG / f"{name}.svg").write_text(svg_doc(round(w, 2), round(h, 2), body, "Morrow"), encoding="utf-8")
-
-    # App icon (tile + mark), 1024 artboard.
-    rad = brand.tile_radius(size)
-    body = (f'  <rect width="{size}" height="{size}" rx="{rad:g}" fill="{brand.INK}"/>\n'
-            f'  <rect x="2" y="2" width="{size - 4}" height="{size - 4}" rx="{rad - 2:g}" fill="none" '
-            f'stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="4"/>\n'
-            + svg_paths([geo.today], brand.WHITE) + svg_paths([geo.tomorrow], brand.BLUE))
-    (SVG / "morrow-app-icon.svg").write_text(svg_doc(size, size, body, "Morrow app icon"), encoding="utf-8")
-
-    # Wordmark.
-    xh = 100.0
-    wm = brand.wordmark(xh)
-    pad = 24
-    for name, fg, accent in (("morrow-wordmark", brand.WHITE, brand.BLUE),
-                             ("morrow-wordmark-light", brand.INK, brand.BLUE)):
-        body = (svg_paths([s.transformed(1, pad, pad) for s in wm.white], fg)
-                + svg_paths([s.transformed(1, pad, pad) for s in wm.blue], accent))
-        doc = svg_doc(round(wm.width + 2 * pad, 2), round(xh + 2 * pad, 2), body, "Morrow")
-        (SVG / f"{name}.svg").write_text(doc, encoding="utf-8")
+    (SVG / "morrow-app-icon.svg").write_text(svg_doc(size, brand.svg_body(size, tile=True), "Morrow"),
+                                             encoding="utf-8")
+    (SVG / "morrow-symbol.svg").write_text(svg_doc(size, brand.svg_body(size, tile=False), "Morrow"),
+                                           encoding="utf-8")
+    # flat (single-tone pieces) and mono versions for print, favicons and small reproductions
+    m = brand.mark(size, small=True)
+    flat = (f'<path fill="{brand.SILVER_HI}" d="{m.crescent.to_svg()}"/>\n'
+            f'<path fill="{brand.ION}" d="{m.star.to_svg()}"/>')
+    (SVG / "morrow-symbol-flat.svg").write_text(svg_doc(size, flat, "Morrow"), encoding="utf-8")
+    mono = (f'<path fill="#FFFFFF" d="{m.crescent.to_svg()}"/>\n<path fill="#FFFFFF" d="{m.star.to_svg()}"/>')
+    (SVG / "morrow-symbol-mono.svg").write_text(svg_doc(size, mono, "Morrow"), encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------- PNG
+def hero_image(scale: float) -> QImage:
+    """Symbol with the spaced product name below - for the README header, not the logo itself."""
+    w, h = int(520 * scale), int(340 * scale)
+    img = new_image(w, h)
+    p = painter(img)
+    s = 250 * scale
+    brand.paint_symbol(p, QRectF((w - s) / 2 + 18 * scale, 0, s, s))
+    px = 17 * scale
+    nw = brand.name_width(px)
+    brand.paint_name(p, (w - nw) / 2, 292 * scale, px)
+    p.end()
+    return img
+
+
 def build_pngs() -> None:
     PNG.mkdir(parents=True, exist_ok=True)
     for s in ICON_PNG_SIZES:
         app_icon_image(s).save(str(PNG / f"app-icon-{s}.png"))
-
     for s in (256, 512, 1024, 2048):
-        b = brand.symbol_bounds(s)
-        pad = round(s * 0.06)
-        img = new_image(round(b.width()) + 2 * pad, round(b.height()) + 2 * pad)
+        img = new_image(s, s)
         p = painter(img)
-        p.translate(-b.x() + pad, -b.y() + pad)
-        brand.paint_symbol(p, QRectF(0, 0, s, s), hint=False)
+        brand.paint_symbol(p, QRectF(0, 0, s, s))
         p.end()
         img.save(str(PNG / f"symbol-{s}.png"))
-
-    for xh, tag in ((48, "1x"), (96, "2x"), (192, "4x")):
-        geo = brand.wordmark(xh)
-        pad = round(xh * 0.3)
-        for name, fg in (("wordmark", brand.WHITE), ("wordmark-light", brand.INK)):
-            img = new_image(round(geo.width) + 2 * pad, round(xh) + 2 * pad)
-            p = painter(img)
-            brand.paint_wordmark(p, QPointF(pad, pad), xh, color=fg)
-            p.end()
-            img.save(str(PNG / f"{name}-{tag}.png"))
-
-    # Horizontal lockup: app tile + wordmark, on transparent background.
     for scale, tag in ((1, "1x"), (2, "2x")):
-        tile = 96 * scale
-        xh = 34 * scale
-        geo = brand.wordmark(xh)
-        gap = 26 * scale
-        pad = 8 * scale
-        img = new_image(pad + tile + gap + round(geo.width) + pad, tile + 2 * pad)
-        p = painter(img)
-        brand.paint_app_icon(p, QRectF(pad, pad, tile, tile))
-        brand.paint_wordmark(p, QPointF(pad + tile + gap, pad + (tile - xh) / 2), xh)
-        p.end()
-        img.save(str(PNG / f"lockup-{tag}.png"))
+        hero_image(scale).save(str(PNG / f"hero-{tag}.png"))
 
 
 # ----------------------------------------------------------------------------- installer
-# Inno Setup wizard image sizes for 100% ... 250% DPI.
 LARGE = [(164, 314), (192, 386), (246, 459), (273, 556), (328, 628), (355, 707), (410, 797)]
 SMALL = [(55, 55), (64, 68), (83, 80), (92, 97), (110, 106), (119, 123), (138, 140)]
 
 
 def build_installer_images() -> None:
-    """Transparent PNGs for Inno Setup's dark wizard (large: welcome/finish, small: page header)."""
     INST.mkdir(parents=True, exist_ok=True)
-    for old in INST.glob("*.bmp"):
+    for old in list(INST.glob("*.bmp")) + list(INST.glob("*.png")):
         old.unlink()
     for i, (w, h) in enumerate(LARGE):
         img = new_image(w, h)
         p = painter(img)
         k = w / 164.0
-        mark = 84 * k
-        top = h * 0.34
-        brand.paint_app_icon(p, QRectF((w - mark) / 2, top, mark, mark))
-        xh = 12.5 * k
-        geo = brand.wordmark(xh)
-        brand.paint_wordmark(p, QPointF((w - geo.width) / 2, top + mark + 18 * k), xh)
+        s = 150 * k
+        top = h * 0.30
+        brand.paint_symbol(p, QRectF((w - s) / 2 + 8 * k, top, s, s))
+        px = 10.5 * k
+        nw = brand.name_width(px)
+        brand.paint_name(p, (w - nw) / 2, top + s + 14 * k, px)
         p.end()
         img.save(str(INST / f"wizard-large-{i}.png"))
     for i, (w, h) in enumerate(SMALL):
@@ -218,35 +175,40 @@ def build_installer_images() -> None:
 # ----------------------------------------------------------------------------- banner
 def build_social_preview() -> None:
     w, h = 1280, 640
-    img = new_image(w, h, QColor("#08080A"))
+    img = new_image(w, h, QColor("#050608"))
     p = painter(img)
-    xh = 86
-    geo = brand.wordmark(xh)
-    x = (w - geo.width) / 2
-    y = h / 2 - xh / 2 - 40
-    brand.paint_wordmark(p, QPointF(x, y), xh)
-    font = QFont("Segoe UI", 22)
-    font.setWeight(QFont.Weight.Normal)
-    font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0.6)
-    p.setFont(font)
-    p.setPen(QColor("#8D909B"))
-    p.drawText(QRectF(0, y + xh + 54, w, 40), Qt.AlignmentFlag.AlignHCenter, "Plan today. Shape tomorrow.")
-    p.setPen(QPen(QColor(brand.BLUE), 3))
-    p.drawLine(QPointF(w / 2 - 22, y + xh + 34), QPointF(w / 2 + 22, y + xh + 34))
+    s = 380
+    brand.paint_symbol(p, QRectF((w - s) / 2 + 30, 70, s, s))
+    px = 24
+    nw = brand.name_width(px)
+    brand.paint_name(p, (w - nw) / 2, 492, px, "#A3ACBE")
+    f = QFont("Segoe UI")
+    f.setPixelSize(19)
+    f.setWeight(QFont.Weight.Light)
+    f.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 0.8)
+    p.setFont(f)
+    p.setPen(QColor("#6B7385"))
+    p.drawText(QRectF(0, 520, w, 30), Qt.AlignmentFlag.AlignHCenter, APP_TAGLINE)
     p.end()
     img.save(str(OUT / "social-preview.png"))
 
 
 # ----------------------------------------------------------------------------- main
+STALE = ["png/wordmark-1x.png", "png/wordmark-2x.png", "png/wordmark-4x.png", "png/wordmark-light-1x.png",
+         "png/wordmark-light-2x.png", "png/wordmark-light-4x.png", "png/lockup-1x.png", "png/lockup-2x.png",
+         "svg/morrow-wordmark.svg", "svg/morrow-wordmark-light.svg", "svg/morrow-symbol-light.svg"]
+
+
 def main() -> None:
     QGuiApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QGuiApplication(sys.argv)  # noqa: F841 - required for font/painting support
+    for rel in STALE:
+        (OUT / rel).unlink(missing_ok=True)
     build_svgs()
     build_pngs()
     write_ico(OUT / "morrow.ico", ICO_SIZES)
     build_installer_images()
     build_social_preview()
-
     APP_ASSETS.mkdir(parents=True, exist_ok=True)
     shutil.copy2(OUT / "morrow.ico", APP_ASSETS / "morrow.ico")
     shutil.copy2(SVG / "morrow-symbol.svg", APP_ASSETS / "morrow-symbol.svg")
